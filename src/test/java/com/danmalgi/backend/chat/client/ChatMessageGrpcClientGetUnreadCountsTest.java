@@ -1,6 +1,5 @@
 package com.danmalgi.backend.chat.client;
 
-import com.danmalgi.backend.dm.domain.model.UnreadCount;
 import com.danmalgi.backend.dm.domain.model.UnreadCountQuery;
 import com.danmalgi.backend.internal.chat_store.v1.ChatStoreProto.ChannelUnreadCount;
 import com.danmalgi.backend.internal.chat_store.v1.ChatStoreProto.GetUnreadCountsRequest;
@@ -47,11 +46,11 @@ class ChatMessageGrpcClientGetUnreadCountsTest {
         // 채널 2는 chat-server 조회 실패로 응답에서 빠진 경우
         GetUnreadCountsResponse response = GetUnreadCountsResponse.newBuilder()
                 .addUnreadCounts(ChannelUnreadCount.newBuilder().setChannelId(1L).setCount(3).build())
-                .addUnreadCounts(ChannelUnreadCount.newBuilder().setChannelId(3L).setCount(99).setTruncated(true).build())
+                .addUnreadCounts(ChannelUnreadCount.newBuilder().setChannelId(3L).setCount(100).build())
                 .build();
         when(stub.getUnreadCounts(any())).thenReturn(response);
 
-        Map<Long, UnreadCount> result = client.getUnreadCounts(7L, queries);
+        Map<Long, Integer> result = client.getUnreadCounts(7L, queries);
 
         ArgumentCaptor<GetUnreadCountsRequest> captor = ArgumentCaptor.forClass(GetUnreadCountsRequest.class);
         verify(stub, times(1)).getUnreadCounts(captor.capture());
@@ -61,8 +60,8 @@ class ChatMessageGrpcClientGetUnreadCountsTest {
                 .containsExactly(1L, 2L, 3L);
 
         assertThat(result).containsOnlyKeys(1L, 3L);
-        assertThat(result.get(1L)).isEqualTo(new UnreadCount(3, false));
-        assertThat(result.get(3L)).isEqualTo(new UnreadCount(99, true));
+        assertThat(result.get(1L)).isEqualTo(3);
+        assertThat(result.get(3L)).isEqualTo(100);
     }
 
     @Test
@@ -85,7 +84,7 @@ class ChatMessageGrpcClientGetUnreadCountsTest {
 
     @Test
     void getUnreadCounts_빈_queries면_stub_미호출하고_빈_Map_반환() {
-        Map<Long, UnreadCount> result = client.getUnreadCounts(7L, List.of());
+        Map<Long, Integer> result = client.getUnreadCounts(7L, List.of());
 
         verify(stub, never()).getUnreadCounts(any());
         assertThat(result).isEmpty();
@@ -97,7 +96,7 @@ class ChatMessageGrpcClientGetUnreadCountsTest {
     void getUnreadCounts_stub이_StatusRuntimeException을_던지면_빈_Map으로_graceful_degrade(Status.Code code) {
         when(stub.getUnreadCounts(any())).thenThrow(new StatusRuntimeException(Status.fromCode(code)));
 
-        Map<Long, UnreadCount> result = client.getUnreadCounts(7L, List.of(new UnreadCountQuery(1L, null)));
+        Map<Long, Integer> result = client.getUnreadCounts(7L, List.of(new UnreadCountQuery(1L, null)));
 
         assertThat(result).isEmpty();
     }

@@ -34,8 +34,7 @@ public class DirectMessageMapper {
         DirectMessageProto.DirectMessageChannelListItem.Builder builder =
                 DirectMessageProto.DirectMessageChannelListItem.newBuilder()
                         .setChannel(toProtoDirectMessageChannel(directMessage))
-                        .setUnreadCount(directMessage.getUnreadCount())
-                        .setUnreadCountTruncated(directMessage.isUnreadCountTruncated());
+                        .setUnreadCount(directMessage.getUnreadCount());
 
         if (directMessage.getLastMessage() != null) {
             builder.setLastMessage(toProtoLastMessage(directMessage.getLastMessage()));

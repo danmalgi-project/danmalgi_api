@@ -3,7 +3,6 @@ package com.danmalgi.backend.dm.service;
 import com.danmalgi.backend.chat.client.ChatMessageClient;
 import com.danmalgi.backend.dm.domain.model.DirectMessage;
 import com.danmalgi.backend.dm.domain.model.LastMessage;
-import com.danmalgi.backend.dm.domain.model.UnreadCount;
 import com.danmalgi.backend.dm.domain.model.UnreadCountQuery;
 import com.danmalgi.backend.dm.repository.persistence.DirectMessageChannelJpaRepository;
 import com.danmalgi.backend.global.infrastructure.image.ImageProcessor;
@@ -25,7 +24,6 @@ import java.util.List;
 import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.tuple;
 import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
@@ -203,21 +201,21 @@ class DirectMessageServiceGetDirectMessageChannelsTest {
         when(chatMessageClient.getLastMessages(anyList())).thenReturn(Map.of());
         // 채널 2는 chat-server 조회 실패로 응답에서 빠진 경우(맵에 키 없음)
         when(chatMessageClient.getUnreadCounts(eq(1L), anyList())).thenReturn(Map.of(
-                1L, new UnreadCount(3, false),
-                3L, new UnreadCount(99, true)
+                1L, 3,
+                3L, 100
         ));
 
         List<DirectMessage> result = directMessageService.getDirectMessageChannels(1L);
 
         assertThat(result).filteredOn(dm -> dm.getId().equals(1L))
-                .extracting(DirectMessage::getUnreadCount, DirectMessage::isUnreadCountTruncated)
-                .containsExactly(tuple(3, false));
+                .extracting(DirectMessage::getUnreadCount)
+                .containsExactly(3);
         assertThat(result).filteredOn(dm -> dm.getId().equals(2L))
-                .extracting(DirectMessage::getUnreadCount, DirectMessage::isUnreadCountTruncated)
-                .containsExactly(tuple(0, false));
+                .extracting(DirectMessage::getUnreadCount)
+                .containsExactly(0);
         assertThat(result).filteredOn(dm -> dm.getId().equals(3L))
-                .extracting(DirectMessage::getUnreadCount, DirectMessage::isUnreadCountTruncated)
-                .containsExactly(tuple(99, true));
+                .extracting(DirectMessage::getUnreadCount)
+                .containsExactly(100);
     }
 
     @Test

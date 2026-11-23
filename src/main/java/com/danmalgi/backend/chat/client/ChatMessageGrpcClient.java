@@ -2,7 +2,6 @@ package com.danmalgi.backend.chat.client;
 
 import com.danmalgi.backend.chat.client.mapper.ChatMessageMapper;
 import com.danmalgi.backend.dm.domain.model.LastMessage;
-import com.danmalgi.backend.dm.domain.model.UnreadCount;
 import com.danmalgi.backend.dm.domain.model.UnreadCountQuery;
 import com.danmalgi.backend.internal.chat_store.v1.ChatStoreProto.ChannelLastMessage;
 import com.danmalgi.backend.internal.chat_store.v1.ChatStoreProto.ChannelUnreadCount;
@@ -55,7 +54,7 @@ public class ChatMessageGrpcClient implements ChatMessageClient {
     }
 
     @Override
-    public Map<Long, UnreadCount> getUnreadCounts(Long userId, List<UnreadCountQuery> queries) {
+    public Map<Long, Integer> getUnreadCounts(Long userId, List<UnreadCountQuery> queries) {
         if (queries == null || queries.isEmpty()) {
             return Collections.emptyMap();
         }
@@ -71,7 +70,7 @@ public class ChatMessageGrpcClient implements ChatMessageClient {
             return response.getUnreadCountsList().stream()
                     .collect(Collectors.toMap(
                             ChannelUnreadCount::getChannelId,
-                            ChatMessageMapper::toDomainUnreadCount
+                            ChannelUnreadCount::getCount
                     ));
         } catch (StatusRuntimeException e) {
             // 안 읽은 수는 목록의 부가 정보라 실패해도 목록은 내보낸다 — 전 채널 0 으로 degrade.

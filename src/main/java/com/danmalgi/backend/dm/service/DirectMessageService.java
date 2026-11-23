@@ -4,7 +4,6 @@ import com.danmalgi.backend.chat.client.ChatMessageClient;
 import com.danmalgi.backend.dm.domain.exception.NotGroupChannelException;
 import com.danmalgi.backend.dm.domain.model.DirectMessage;
 import com.danmalgi.backend.dm.domain.model.LastMessage;
-import com.danmalgi.backend.dm.domain.model.UnreadCount;
 import com.danmalgi.backend.dm.domain.model.UnreadCountQuery;
 import com.danmalgi.backend.dm.repository.entity.DirectMessageChannelEntity;
 import com.danmalgi.backend.dm.repository.persistence.DirectMessageChannelJpaRepository;
@@ -57,14 +56,13 @@ public class DirectMessageService {
         List<UnreadCountQuery> unreadQueries = channels.stream()
                 .map(channel -> new UnreadCountQuery(channel.getId(), channel.getJoinedAt()))
                 .toList();
-        Map<Long, UnreadCount> unreadCounts = chatMessageClient.getUnreadCounts(userId, unreadQueries);
+        Map<Long, Integer> unreadCounts = chatMessageClient.getUnreadCounts(userId, unreadQueries);
         channels.forEach(channel -> {
             channel.setLastMessage(lastMessages.get(channel.getId()));
             // 응답에 없는 채널(조회 실패, degrade)은 0 으로 둔다 — 기본값 그대로.
-            UnreadCount unread = unreadCounts.get(channel.getId());
+            Integer unread = unreadCounts.get(channel.getId());
             if (unread != null) {
-                channel.setUnreadCount(unread.count());
-                channel.setUnreadCountTruncated(unread.truncated());
+                channel.setUnreadCount(unread);
             }
         });
         channels.forEach(this::applyPresignedUrls);

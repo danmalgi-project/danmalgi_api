@@ -88,7 +88,8 @@ proto 에서는 unset 으로 나간다.
 앱은 `chat.v1.ChatService/MarkAsRead` 로 읽은 위치를 chat-server 에 **직접** 올리고,
 이 서버는 목록을 만들 때 `GetUnreadCounts` 로 결과만 받아 붙인다.
 
-- `count` 는 본인이 보낸 메시지를 뺀 수이고 **최대 99** 다. 넘으면 `truncated = true` ("99+")
+- `count` 는 본인이 보낸 메시지를 뺀 수이고 **최대 100** 이다. 100 이면 99 를 넘었다는 뜻이고 클라이언트는 "99+" 로 표시한다.
+  플래그(`truncated`)를 따로 두지 않는다 — 클라이언트가 상한을 알아야 하는 건 어차피 같고, 필드 둘이면 어긋난 조합이 생긴다
 - 요청에 채널별 `joined_at`(UDMC 참여 시각)을 싣는다. chat-server 는 그 이전 메시지를 세지 않는다.
   `joined_at` 이 null 인 행(컬럼 추가 전 참여)은 필드를 비워 보낸다 — epoch 으로 채우지 않는다
 - 요청은 **채널 500 개까지**다. 넘으면 chat-server 가 `INVALID_ARGUMENT` 를 주고, 규칙 2 에 따라
@@ -106,7 +107,7 @@ message DirectMessageChannel {
 ```
 채널 생성·수정 응답에는 마지막 메시지가 없다. **목록 응답에서만** 의미가 있어서
 `DirectMessageChannelListItem` 으로 분리했다. 필드 번호는 `reserved` 로 봉인했다.
-`unread_count` / `unread_count_truncated` 도 같은 이유로 `DirectMessageChannelListItem` 에만 있다.
+`unread_count` 도 같은 이유로 `DirectMessageChannelListItem` 에만 있다.
 
 ---
 

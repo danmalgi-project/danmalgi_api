@@ -1,7 +1,6 @@
 package com.danmalgi.backend.chat.client;
 
 import com.danmalgi.backend.dm.domain.model.LastMessage;
-import com.danmalgi.backend.dm.domain.model.UnreadCount;
 import com.danmalgi.backend.dm.domain.model.UnreadCountQuery;
 
 import java.util.List;
@@ -26,7 +25,7 @@ public interface ChatMessageClient {
      *
      * @param userId  읽은 위치의 주인. 호출자 본인이다.
      * @param queries 조회 대상 채널과 참여 시각
-     * @return channelId → 안 읽은 수 맵. chat-server 가 조회에 실패한 채널은 키 자체가 없고, 호출자는 0 으로 다룬다.
+     * @return channelId → 안 읽은 수 맵(최대 100, 100 이면 "99+"). chat-server 가 조회에 실패한 채널은 키 자체가 없고, 호출자는 0 으로 다룬다.
      */
-    Map<Long, UnreadCount> getUnreadCounts(Long userId, List<UnreadCountQuery> queries);
+    Map<Long, Integer> getUnreadCounts(Long userId, List<UnreadCountQuery> queries);
 }

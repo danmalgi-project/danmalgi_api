@@ -82,7 +82,6 @@ class DirectMessageGrpcGetDirectMessageChannelListTest {
     void getDirectMessageChannelList_service가_채운_안읽은수가_응답_item에_실린다() {
         DirectMessage channel = new DirectMessage(1L, "Bob", false, null, null, null);
         channel.setUnreadCount(5);
-        channel.setUnreadCountTruncated(false);
         when(directMessageService.getDirectMessageChannels(1L)).thenReturn(List.of(channel));
 
         Context ctx = Context.current().withValue(GrpcContext.USER_ID, 1L);
@@ -90,8 +89,7 @@ class DirectMessageGrpcGetDirectMessageChannelListTest {
 
         verify(responseObserver).onNext(argThat(response ->
                 response.getItemsCount() == 1 &&
-                        response.getItems(0).getUnreadCount() == 5 &&
-                        !response.getItems(0).getUnreadCountTruncated()
+                        response.getItems(0).getUnreadCount() == 5
         ));
         verify(responseObserver).onCompleted();
     }

@@ -54,27 +54,24 @@ class DirectMessageMapperToProtoDirectMessageChannelListItemTest {
     }
 
     @Test
-    void toProtoDirectMessageChannelListItem_unreadCount와_truncated가_설정() {
+    void toProtoDirectMessageChannelListItem_unreadCount가_설정() {
         DirectMessage directMessage = new DirectMessage(1L, "Bob", false, null, null, null);
-        directMessage.setUnreadCount(99);
-        directMessage.setUnreadCountTruncated(true);
+        directMessage.setUnreadCount(100);
 
         DirectMessageProto.DirectMessageChannelListItem result =
                 DirectMessageMapper.toProtoDirectMessageChannelListItem(directMessage);
 
-        assertThat(result.getUnreadCount()).isEqualTo(99);
-        assertThat(result.getUnreadCountTruncated()).isTrue();
+        assertThat(result.getUnreadCount()).isEqualTo(100);
     }
 
     @Test
-    void toProtoDirectMessageChannelListItem_unread를_채우지_않으면_0과_false() {
+    void toProtoDirectMessageChannelListItem_unread를_채우지_않으면_0() {
         DirectMessage directMessage = new DirectMessage(1L, "Bob", false, null, null, null);
 
         DirectMessageProto.DirectMessageChannelListItem result =
                 DirectMessageMapper.toProtoDirectMessageChannelListItem(directMessage);
 
         assertThat(result.getUnreadCount()).isZero();
-        assertThat(result.getUnreadCountTruncated()).isFalse();
     }
 
     @Test
